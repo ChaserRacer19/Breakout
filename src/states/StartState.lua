@@ -1,0 +1,61 @@
+StartState = Class{__includes = BaseState}
+
+local highlighted = 1
+
+function StartState:enter(params)
+    self.highScores = params.highScores
+end
+
+function StartState:update(dt)
+    if love.keyboard.wasPressed('w') or love.keyboard.wasPressed('s') then
+        highlighted = highlighted == 1 and 2 or 1
+        gSounds['paddle_hit']:play()
+    end
+
+    if love.keyboard.wasPressed('escape') then
+        love.event.quit()
+    end
+
+    if love.keyboard.wasPressed('enter') or love.keyboard.wasPressed('return') then
+        gSounds['confirm']:play()
+
+        if highlighted == 1 then
+            gStatemachine:change('select',{
+                paddle = Paddle(1),
+                bricks = LevelMaker.creatMap(1),
+                health = 3,
+                score = 0,
+                highScores = self.highScores,
+                level = 1,
+                doPowerUp = math.random(1, 2) == 1 and true or false
+            })
+        else
+            gStatemachine:change('highScore',{
+                highScores = self.highScores
+            })
+        end
+    end
+
+end
+
+function StartState:render()
+    love.graphics.setFont(gFonts['large'])
+    love.graphics.printf("BREAKOUT",0,VIRTUAL_HEIGHT/2,VIRTUAL_WIDTH,'center')
+
+    love.graphics.setFont(gFonts['medium'])
+
+    if highlighted == 1 then
+        love.graphics.setColor(103/255,1,1,1)
+    end
+    love.graphics.printf("START",0,VIRTUAL_HEIGHT/2+70,VIRTUAL_WIDTH,'center')
+
+    love.graphics.setColor(1,1,1,1)
+
+    if highlighted == 2 then
+        love.graphics.setColor(103/255,1,1,1)
+    end
+    love.graphics.printf("HIGHT SCORES",0,VIRTUAL_HEIGHT/2+90,VIRTUAL_WIDTH,'center')
+
+
+    love.graphics.setColor(1,1,1,1)
+end
